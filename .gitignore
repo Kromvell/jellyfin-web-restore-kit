@@ -1,0 +1,25 @@
+# Local diagnostics, build outputs, and generated files
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+
+# Jellyfin local backups and large snapshots
+*.codex-bak-*
+*.before-tmdb-*
+*.work
+*.work.html
+jellyfin_config_and_logs_snapshot.json
+jellyfin_current_state_*.json
+jellyfin_diagnosis_report.json
+jellyfin_openapi.json
+jellyfin_duplicate_*.json
+jellyfin_duplicate_*.csv
+jellyfin_*_report*.json
+jellyfin_*_fix*.json
+jellyfin_*_restore*.json
+jellyfin_*_result*.json
+jellyfin_*_plan*.json
+jellyfin-db-backups/
+

@@ -1,0 +1,31 @@
+<script id="codex-tmdb-image-proxy-patch">
+(function(){
+  var proxyBase='__TMDB_PROXY_BASE__';
+  var tmdbPrefix='/t/p/';
+  function proxiedUrl(value){
+    if(!value||String(value).indexOf('image.tmdb.org')<0)return value;
+    try{
+      var url=new URL(value,location.href);
+      if(url.hostname!=='image.tmdb.org'||url.pathname.indexOf(tmdbPrefix)!==0)return value;
+      return proxyBase.replace(/\/$/,'')+'/'+url.pathname.slice(tmdbPrefix.length)+url.search;
+    }catch(e){return value;}
+  }
+  function rewriteStyle(el){
+    var style=el.getAttribute&&el.getAttribute('style');
+    if(!style||style.indexOf('image.tmdb.org')<0)return;
+    el.setAttribute('style',style.replace(/https:\/\/image\.tmdb\.org\/t\/p\/[^"')\s]+/g,function(match){return proxiedUrl(match);}));
+  }
+  function rewriteElement(el){
+    if(!el||el.nodeType!==1)return;
+    ['src','data-src','href'].forEach(function(attr){var value=el.getAttribute&&el.getAttribute(attr);var next=proxiedUrl(value);if(next!==value)el.setAttribute(attr,next);});
+    rewriteStyle(el);
+  }
+  function scan(root){rewriteElement(root);if(root&&root.querySelectorAll)root.querySelectorAll('img,[data-src],[href],[style]').forEach(rewriteElement);}
+  var originalSetAttribute=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(name,value){if((name==='src'||name==='data-src'||name==='href')&&typeof value==='string')value=proxiedUrl(value);return originalSetAttribute.call(this,name,value);};
+  var observer=new MutationObserver(function(mutations){mutations.forEach(function(mutation){if(mutation.type==='childList')mutation.addedNodes.forEach(scan);else if(mutation.type==='attributes')rewriteElement(mutation.target);});});
+  if(document.documentElement)observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','data-src','href','style']});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan(document);});else scan(document);
+})();
+</script>
+
