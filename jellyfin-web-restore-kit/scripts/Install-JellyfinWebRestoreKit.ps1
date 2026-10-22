@@ -3,7 +3,7 @@ param(
     [string]$JellyfinWebPath = "C:\Program Files\Jellyfin\Server\jellyfin-web",
     [string]$JellyfinDataPath = "C:\ProgramData\Jellyfin\Server",
     [string]$PythonExe = "C:\Program Files\Python311\python.exe",
-    [string]$TmdbProxyBase = "https://cronas.animestav.ru:3443/tmdb-img",
+    [string]$TmdbProxyBase = "https://cronas.animestav.ru:4443/tmdb-img",
     [string]$NginxConfPath = "",
     [string]$TaskName = "Jellyfin SortName Normalizer",
     [int]$IntervalMinutes = 15,
