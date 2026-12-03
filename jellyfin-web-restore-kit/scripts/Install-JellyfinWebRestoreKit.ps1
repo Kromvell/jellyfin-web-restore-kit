@@ -41,6 +41,7 @@ function Remove-InjectedBlocks {
     $ids = @(
         "codex-alpha-picker-style",
         "codex-alpha-picker-patch",
+        "codex-jellyfin-ui-revival",
         "codex-scroll-restore-patch",
         "codex-display-defaults-patch",
         "codex-tmdb-image-proxy-patch"
@@ -49,6 +50,43 @@ function Remove-InjectedBlocks {
         $Content = [regex]::Replace($Content, "(?s)<(script|style) id=`"$id`".*?</\1>", "")
     }
     return $Content
+}
+
+function Patch-RussianAlphaQuery {
+    param([string]$Path, [string]$Stamp)
+
+    $chunks = @(Get-ChildItem -LiteralPath $Path -Filter "10398.*.chunk.js" -File)
+    if ($chunks.Count -ne 1) {
+        throw "Expected one Jellyfin library query chunk matching 10398.*.chunk.js, found $($chunks.Count)"
+    }
+
+    $chunkPath = $chunks[0].FullName
+    $content = [IO.File]::ReadAllText($chunkPath)
+    $old = 'v=function(e){var i=null!==e.Alphabet?e.Alphabet:void 0;return{nameLessThan:"#"===i?"A":void 0,nameStartsWith:"#"===i?void 0:i}}'
+    $russian = 'v=function(e){var i=null!==e.Alphabet?e.Alphabet:void 0;return{nameLessThan:"#"===i?"A":void 0,nameStartsWith:"#"===i?void 0:/[\u0410-\u042f\u0401]/i.test(i)?"\u0430\u0430 "+i:/[A-Za-z]/.test(i)?"\u044f\u044f "+i:i}}'
+    $raw = 'v=function(e){var i=e.Alphabet;if(!i)return{};return"#"===i?{nameLessThan:"A"}:{nameStartsWith:i}}'
+    $prefixed = 'v=function(e){var i=e.Alphabet;if(!i)return{};return"#"===i?{nameLessThan:"A"}:{nameStartsWith:/[\u0410-\u042f\u0401]/i.test(i)?"\u0430\u0430 "+i:/[A-Za-z]/.test(i)?"\u044f\u044f "+i:i}}'
+    $new = $prefixed
+
+    if ($content.Contains($new)) {
+        Write-Step "Russian and English SortName prefix mappings already present: $($chunks[0].Name)"
+        return
+    }
+    if ($content.Contains($raw)) {
+        $content = $content.Replace($raw, $new)
+    } elseif ($content.Contains($prefixed)) {
+        $content = $content.Replace($prefixed, $new)
+    } elseif ($content.Contains($russian)) {
+        $content = $content.Replace($russian, $new)
+    } elseif ($content.Contains($old)) {
+        $content = $content.Replace($old, $new)
+    } else {
+        throw "Could not identify the expected alpha query mapping in $($chunks[0].Name)"
+    }
+
+    Backup-File -Path $chunkPath -Stamp $Stamp | Out-Null
+    [IO.File]::WriteAllText($chunkPath, $content, [Text.UTF8Encoding]::new($false))
+    Write-Step "Mapped picker letters to SortName group prefixes in $($chunks[0].Name)"
 }
 
 function Get-PatchText {
@@ -105,6 +143,8 @@ if ($content -match "</body>") {
     $content += $payload
 }
 Set-Content -LiteralPath $indexPath -Value $content -Encoding UTF8
+
+Patch-RussianAlphaQuery -Path $JellyfinWebPath -Stamp $stamp
 
 if ($InstallSortNameNormalizer) {
     Assert-Path -Path $JellyfinDataPath -Description "Jellyfin data path"

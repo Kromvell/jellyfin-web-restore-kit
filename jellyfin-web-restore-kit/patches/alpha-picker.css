@@ -1,10 +1,3 @@
-<style id="codex-alpha-picker-style">
-/* codex: compact Cyrillic+Latin alpha picker */
-.alphaPicker.alphaPicker-vertical{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:.34em!important;font-size:90%!important;line-height:1.16!important;overflow:visible!important;width:auto!important;min-width:2.9em!important}
-.alphaPickerRow-vertical{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:.03em!important}
-.alphaPickerButton-vertical{box-sizing:border-box!important;width:1.15em!important;min-width:1.15em!important;min-height:0!important;height:1.16em!important;line-height:1.16em!important;padding:0!important;margin:0!important;text-align:center!important;font-size:1em!important}
-.alphaPicker-fixed,.alphaPicker-fixed-right{bottom:2.4em!important;right:.45em!important}
-@media (max-height:58em){.alphaPicker.alphaPicker-vertical{font-size:84%!important;gap:.3em!important}.alphaPickerButton-vertical{height:1.12em!important;line-height:1.12em!important}.alphaPicker-fixed,.alphaPicker-fixed-right{bottom:2em!important}}
-@media (max-height:48em){.alphaPicker.alphaPicker-vertical{font-size:78%!important;gap:.24em!important}.alphaPickerButton-vertical{height:1.08em!important;line-height:1.08em!important}.alphaPicker-fixed,.alphaPicker-fixed-right{bottom:1.6em!important}}
-</style>
-
+/* Keep the real React picker mounted so Jellyfin's onChange remains active. */
+.alphaPicker-fixed-right:not([data-codex-ui-ready="1"]){visibility:hidden!important}
+.alphaPicker-fixed-right .codex-alpha-letter-hidden{display:none!important}
