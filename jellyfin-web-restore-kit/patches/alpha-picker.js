@@ -141,8 +141,64 @@
     setTimeout(scan, 100);
   }
 
+  function clearSavedAlphabet() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        var raw = key && localStorage.getItem(key);
+        if (!raw) continue;
+        try {
+          var settings = JSON.parse(raw);
+          if (settings && typeof settings === 'object' && !Array.isArray(settings) &&
+              Object.prototype.hasOwnProperty.call(settings, 'Alphabet')) {
+            delete settings.Alphabet;
+            localStorage.setItem(key, JSON.stringify(settings));
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  function clearSelectedAlphabet() {
+    Array.prototype.slice.call(document.querySelectorAll(
+      '.alphaPicker-fixed-right button.Mui-selected,' +
+      '.alphaPicker-fixed-right button[aria-pressed="true"]'
+    )).forEach(function (button) {
+      button.click();
+    });
+  }
+
+  var lastRoute = location.pathname + location.search + location.hash;
+  function onRouteChange() {
+    var route = location.pathname + location.search + location.hash;
+    if (route !== lastRoute) {
+      lastRoute = route;
+      clearSelectedAlphabet();
+      clearSavedAlphabet();
+      // React may persist the last render while it is unmounting the old view.
+      setTimeout(clearSavedAlphabet, 0);
+    }
+    schedule();
+  }
+
+  // Jellyfin stores Alphabet alongside durable library view preferences in
+  // localStorage. Keep the letter transient while preserving all other settings.
+  clearSavedAlphabet();
+  ['pushState', 'replaceState'].forEach(function (method) {
+    var original = history[method];
+    if (typeof original !== 'function') return;
+    try {
+      history[method] = function () {
+        var result = original.apply(this, arguments);
+        onRouteChange();
+        return result;
+      };
+    } catch (_) {}
+  });
+
   document.addEventListener('DOMContentLoaded', schedule);
-  window.addEventListener('hashchange', schedule);
+  window.addEventListener('hashchange', onRouteChange);
+  window.addEventListener('popstate', onRouteChange);
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   schedule();
 }());

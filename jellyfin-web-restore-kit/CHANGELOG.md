@@ -1,5 +1,9 @@
 # Changelog
 
+## Jellyfin Server 12.4 — 2026-12-05 update
+
+- Clear the temporary alphabet selection when navigating away from a library; retain the other saved library view preferences.
+
 ## Jellyfin Server 12.4 compatibility — 2026-12-03
 
 - Keep the compact `#`, Cyrillic, and Latin alphabet picker synchronized with the available library titles.
